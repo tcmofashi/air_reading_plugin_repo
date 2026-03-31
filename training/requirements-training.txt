@@ -1,0 +1,16 @@
+# Plugin-local training environment for air-reading staged LoRA.
+# Install via `training/setup_training_env.sh` so torch uses the correct wheel index.
+# Qwen3.5 model loading is finalized by the setup script, which upgrades
+# huggingface_hub / transformers / peft after these base dependencies are installed.
+
+llamafactory>=0.9.3
+transformers>=4.51,<4.58
+accelerate>=1.0.0
+datasets>=3.0.0
+peft>=0.13.0
+bitsandbytes>=0.43.0
+tensorboard>=2.18.0
+scikit-learn>=1.5.0
+sentencepiece>=0.2.0
+protobuf>=5.28.0
+safetensors>=0.4.5

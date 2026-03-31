@@ -1,0 +1,41 @@
+{
+  "manifest_version": 1,
+  "name": "空气阅读插件 (Air Reading Plugin)",
+  "version": "1.0.0",
+  "description": "围绕 air-reading 采样、教师数据生成、训练和回放评估的插件",
+  "author": {
+    "name": "MaiBot开发团队",
+    "url": "https://github.com/MaiM-with-u"
+  },
+  "license": "GPL-v3.0-or-later",
+  "host_application": {
+    "min_version": "0.8.0"
+  },
+  "homepage_url": "https://github.com/MaiM-with-u/maibot",
+  "repository_url": "https://github.com/MaiM-with-u/maibot",
+  "keywords": [
+    "air reading",
+    "runtime capture",
+    "teacher data",
+    "reply strategy",
+    "training"
+  ],
+  "categories": [
+    "Training",
+    "Conversation Analysis"
+  ],
+  "default_locale": "zh-CN",
+  "locales_path": "_locales",
+  "plugin_info": {
+    "is_built_in": false,
+    "plugin_type": "air_reading",
+    "components": [],
+    "features": [
+      "回复前后时间窗采样",
+      "三阶段思维链教师数据生成",
+      "自然语言约束训练数据导出",
+      "replyer 回放评估"
+    ]
+  },
+  "id": "MaiBot开发团队.air_reading"
+}

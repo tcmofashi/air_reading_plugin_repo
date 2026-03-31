@@ -1,0 +1,115 @@
+# Air-Reading 插件 - 配置文件
+# 用于运行时采样、教师数据生成与训练配置
+# 敏感信息请写入同目录下的 config.local.toml，本文件仅保留可安全提交的默认值
+
+[plugin]
+enabled = true
+
+[online_inference]
+enabled = true
+shadow_mode = false
+base_url = "http://127.0.0.1:8101/v1"
+api_key = "EMPTY"
+model_name = "air_reader_model"
+timeout_seconds = 10.0
+max_retries = 0
+temperature = 0.2
+top_p = 0.9
+max_tokens = 64
+restart_after_consecutive_failures = 3
+log_enabled = true
+log_path = "plugins/air_reading_plugin/data/online_inference/air_reading_inference.jsonl"
+
+[managed_vllm]
+enabled = true
+reuse_existing = false
+preferred_port = 8101
+randomize_port = true
+cuda_visible_devices = "0"
+host = "127.0.0.1"
+startup_timeout_seconds = 240
+healthcheck_interval_seconds = 1.0
+force_static_model = true
+start_script = "plugins/air_reading_plugin/deployment/start_vllm.sh"
+log_path = "plugins/air_reading_plugin/data/deployment_logs/air_reading_vllm_managed.log"
+state_path = "plugins/air_reading_plugin/data/deployment_logs/managed_vllm_state.json"
+pointer_path = "plugins/air_reading_plugin/deployment/current_adapter_path.txt"
+
+[runtime_capture]
+finalizer_enabled = true
+finalizer_interval_seconds = 30
+
+[automation]
+enabled = true
+immediate_run = true
+interval_seconds = 43200
+log_dir = "plugins/air_reading_plugin/data/offline_runs/automation"
+minimum_feedback_samples = 20
+promote_after_report = true
+restart_after_promote = false
+restart_command = "bash plugins/air_reading_plugin/deployment/restart_vllm.sh"
+
+[offline_batch]
+state_path = "plugins/air_reading_plugin/data/air_reading_offline_state.json"
+feedback_samples_dir = "plugins/air_reading_plugin/data/runtime_captures/samples"
+feedback_batches_dir = "plugins/air_reading_plugin/data/offline_feedback_batches"
+feedback_workdir = "plugins/air_reading_plugin/data/teacher_workdir/feedback_air_reading_incremental"
+feedback_export_dir = "plugins/air_reading_plugin/data/air_reading_teacher/pre_reply/feedback"
+run_log_dir = "plugins/air_reading_plugin/data/offline_runs"
+teacher_model = "qwen35p"
+teacher_concurrency = 100
+
+[training_pipeline]
+stage1_preset = "feedback_pre_reply"
+stage2_preset = ""
+stage1_cutoff_len = 3072
+stage2_cutoff_len = 3072
+allow_truncation = true
+num_train_epochs = 3
+per_device_train_batch_size = 1
+run_output_root = "plugins/air_reading_plugin/models/automated_runs"
+cuda_visible_devices = "1,2,3"
+
+[deployment]
+current_adapter_pointer_path = "plugins/air_reading_plugin/deployment/current_adapter_path.txt"
+default_adapter_path = "plugins/air_reading_plugin/models/air_reader_pre_reply_mixed_constraint_lora"
+merge_on_promote = true
+merge_base_model = "Qwen/Qwen3.5-0.8B"
+serving_model_output_path = "plugins/air_reading_plugin/models/air_reader_pre_reply_mixed_constraint_serving"
+
+[ablation_report]
+reply_log_dir = "logs/reply"
+data_root = "plugins/air_reading_plugin/data"
+output_root = "plugins/air_reading_plugin/data/replyer_replay_reports"
+base_model = "Qwen/Qwen3.5-0.8B"
+base_prompt_style = "default"
+previous_best_prompt_style = "default"
+new_model_prompt_style = "default"
+limit = 10
+reply_concurrency = 3
+constraint_max_new_tokens = 128
+
+[teacher_generation.api_provider]
+name = "AirReadingBaiLian"
+base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+api_key = "EMPTY"
+client_type = "openai"
+max_retry = 5
+timeout = 600
+retry_interval = 5
+
+[teacher_generation.model]
+name = "air_reading_qwen3.5p"
+model_identifier = "qwen3.5-plus"
+api_provider = "AirReadingBaiLian"
+price_in = 1.0
+price_out = 4.0
+
+[teacher_generation.model.extra_params]
+enable_thinking = false
+
+[teacher_generation.task]
+temperature = 0.3
+max_tokens = 4096
+slow_threshold = 25.0
+selection_strategy = "random"

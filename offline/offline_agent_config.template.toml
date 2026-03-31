@@ -1,0 +1,91 @@
+[agent_offline]
+mode = "automation-smoke"
+run_root = "plugins/air_reading_plugin/data/offline_agent_runs"
+stop_vllm_before_smoke = true
+restart_vllm_after_smoke = true
+run_online_smoke_after_restart = true
+smoke_reply_log_dir = "logs/reply"
+smoke_sample_limit = 1
+smoke_timeout_seconds = 8.0
+start_command = "bash plugins/air_reading_plugin/deployment/restart_vllm.sh"
+restart_command = "bash plugins/air_reading_plugin/deployment/restart_vllm.sh"
+stop_command = "bash plugins/air_reading_plugin/deployment/stop_vllm.sh"
+
+[online_inference]
+enabled = true
+shadow_mode = false
+base_url = "http://127.0.0.1:8101/v1"
+api_key = "EMPTY"
+model_name = "air_reader_model"
+timeout_seconds = 10.0
+max_retries = 0
+temperature = 0.2
+top_p = 0.9
+max_tokens = 64
+restart_after_consecutive_failures = 3
+log_enabled = true
+log_path = "plugins/air_reading_plugin/data/online_inference/air_reading_inference.jsonl"
+
+[managed_vllm]
+enabled = true
+reuse_existing = false
+preferred_port = 8101
+randomize_port = true
+cuda_visible_devices = "0"
+startup_timeout_seconds = 240
+healthcheck_interval_seconds = 30
+force_static_model = true
+start_script = "plugins/air_reading_plugin/deployment/start_vllm.sh"
+state_path = "plugins/air_reading_plugin/data/deployment_logs/managed_vllm_state.json"
+pointer_path = "plugins/air_reading_plugin/deployment/current_adapter_path.txt"
+
+[offline_batch]
+state_path = "plugins/air_reading_plugin/data/air_reading_offline_state.json"
+feedback_samples_dir = "plugins/air_reading_plugin/data/runtime_captures/samples"
+feedback_batches_dir = "plugins/air_reading_plugin/data/offline_feedback_batches"
+feedback_workdir = "plugins/air_reading_plugin/data/teacher_workdir/feedback_air_reading_incremental"
+feedback_export_dir = "plugins/air_reading_plugin/data/air_reading_teacher/pre_reply/feedback"
+run_log_dir = "plugins/air_reading_plugin/data/offline_runs"
+teacher_model = "qwen35p"
+teacher_concurrency = 100
+
+[training_pipeline]
+stage1_preset = "feedback_pre_reply"
+stage2_preset = ""
+stage1_cutoff_len = 3072
+stage2_cutoff_len = 3072
+allow_truncation = true
+num_train_epochs = 3
+per_device_train_batch_size = 1
+run_output_root = "plugins/air_reading_plugin/models/automated_runs"
+cuda_visible_devices = "1,2,3"
+
+[automation]
+minimum_feedback_samples = 20
+promote_after_report = true
+restart_after_promote = false
+restart_command = "bash plugins/air_reading_plugin/deployment/restart_vllm.sh"
+
+[deployment]
+current_adapter_pointer_path = "plugins/air_reading_plugin/deployment/current_adapter_path.txt"
+default_adapter_path = "plugins/air_reading_plugin/models/air_reader_pre_reply_mixed_constraint_lora"
+merge_on_promote = true
+merge_base_model = "Qwen/Qwen3.5-0.8B"
+serving_model_output_path = "plugins/air_reading_plugin/models/air_reader_pre_reply_mixed_constraint_serving"
+
+[ablation_report]
+reply_log_dir = "logs/reply"
+data_root = "plugins/air_reading_plugin/data"
+output_root = "plugins/air_reading_plugin/data/replyer_replay_reports"
+base_model = "Qwen/Qwen3.5-0.8B"
+base_prompt_style = "default"
+previous_best_prompt_style = "default"
+new_model_prompt_style = "default"
+limit = 10
+reply_concurrency = 3
+constraint_max_new_tokens = 128
+
+# Optional:
+# If you want the offline config to use a different teacher provider/model/task than the
+# main plugin config, add a [teacher_generation] section here. If it is omitted, the code
+# falls back to plugins/air_reading_plugin/config.toml.

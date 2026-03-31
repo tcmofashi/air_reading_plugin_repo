@@ -1,0 +1,11 @@
+# Optional local overrides for secrets and machine-specific paths.
+# Copy this file to config.local.toml before filling in credentials.
+
+[plugin]
+enabled = true
+
+[online_inference]
+api_key = "EMPTY"
+
+[teacher_generation.api_provider]
+api_key = "REPLACE_WITH_REAL_KEY"

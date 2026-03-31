@@ -1,0 +1,82 @@
+# vLLM Deployment Configuration for Adaptive Gating Plugin
+# This configuration file contains the default serving contract for the
+# Air-Reading strategy model that outputs natural-language reply constraints.
+
+# Model Configuration
+model:
+  # Base model path or HuggingFace model ID
+  base_model: "Qwen/Qwen3.5-0.8B"
+  
+  # LoRA adapter configuration
+  lora:
+    enabled: true
+    # Path to the trained Air-Reading constraint LoRA adapter
+    # Can be overridden via environment variable AIR_READER_MODEL_PATH
+    adapter_path: "models/air_reader_pre_reply_mixed_constraint_lora"
+    # LoRA module name in vLLM
+    module_name: "air_reader_model"
+
+# Server Configuration
+server:
+  # API server host
+  host: "0.0.0.0"
+  # API server port (use a dedicated port; 8001 is occupied by the main bot)
+  port: 8101
+  
+  # Number of API server workers
+  # Set to 1 for development, increase for production
+  api_workers: 1
+
+# GPU and Memory Configuration
+gpu:
+  # GPU memory utilization on 16GB V100.
+  # A more conservative budget keeps the service stable under full
+  # training-style reply prompts while leaving room for KV cache growth.
+  memory_utilization: 0.6
+  
+  # Tensor parallelism (1 for single GPU)
+  tensor_parallel_size: 1
+  
+  # GPU device to use (optional, auto-detect if not specified)
+  # device: "cuda:0"
+
+# Performance Configuration
+performance:
+  # Keep prefix caching off by default for the full-prompt Air-Reading path.
+  enable_prefix_caching: false
+  
+  # Maximum number of sequences to process in parallel
+  max_num_seqs: 1
+  
+  # Block size for KV cache (default: 16)
+  block_size: 16
+  
+  # Swap space in GPU memory (in blocks)
+  swap_space: 4
+
+# Generation Configuration
+generation:
+  # Maximum model context length
+  max_model_len: 4096
+  
+  # Default generation parameters
+  default:
+    temperature: 0.3
+    top_p: 0.9
+    max_tokens: 96
+
+# Logging Configuration
+logging:
+  # Log level: DEBUG, INFO, WARNING, ERROR
+  level: "INFO"
+  
+  # Enable detailed logging for debugging
+  debug: false
+
+# Health Check Configuration
+health:
+  # Health check endpoint path
+  endpoint: "/health"
+  
+  # Health check interval in seconds
+  interval: 30

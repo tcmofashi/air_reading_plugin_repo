@@ -1,0 +1,25 @@
+# Python cache / virtualenv
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local config / secrets
+config.local.toml
+offline/offline_agent_config.local.toml
+.env
+.env.*
+
+# Runtime data and models
+data/
+models/
+logs/
+deployment/current_adapter_path.txt
+
+# Generated artifacts
+*.log
+*.jsonl
+*.pid
+*.tmp
