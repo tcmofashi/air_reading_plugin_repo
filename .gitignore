@@ -5,6 +5,10 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
 
 # Local config / secrets
 config.local.toml
@@ -23,3 +27,6 @@ deployment/current_adapter_path.txt
 *.jsonl
 *.pid
 *.tmp
+build/
+dist/
+*.egg-info/
