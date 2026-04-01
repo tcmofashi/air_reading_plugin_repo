@@ -5,12 +5,12 @@ import asyncio
 import json
 import os
 import shutil
-import tomllib
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from plugins.air_reading_plugin.core.config_loader import load_air_reading_config
 from plugins.air_reading_plugin.core.offline_pointer import OfflinePointer
 from plugins.air_reading_plugin.core.runtime_capture_recovery import RuntimeCaptureRecovery
 from plugins.air_reading_plugin.core.runtime_capture_storage import get_runtime_capture_storage
@@ -38,8 +38,7 @@ class AirReadingBatchConfig:
 
 
 def load_batch_config(config_path: str | Path = DEFAULT_CONFIG_PATH) -> AirReadingBatchConfig:
-    with open(config_path, "rb") as handle:
-        payload = tomllib.load(handle)
+    payload = load_air_reading_config(config_path)
     batch = payload.get("offline_batch", {})
     if not isinstance(batch, dict):
         batch = {}

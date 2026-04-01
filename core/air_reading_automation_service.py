@@ -5,13 +5,13 @@ import contextlib
 import os
 import subprocess
 import sys
-import tomllib
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
 from src.common.logger import get_logger
 
+from .config_loader import load_air_reading_config
 from .air_reading_vllm_service import AirReadingManagedVLLMSettings, get_air_reading_managed_vllm_service
 from .process_lifecycle import build_parent_death_preexec
 from ..offline.run_air_reading_batch import DEFAULT_CONFIG_PATH
@@ -38,8 +38,7 @@ def _parse_cuda_visible_devices(raw_value: str | None) -> set[str] | None:
 
 
 def _load_managed_vllm_settings(config_path: Path) -> AirReadingManagedVLLMSettings:
-    with open(config_path, "rb") as handle:
-        payload = tomllib.load(handle)
+    payload = load_air_reading_config(config_path)
     managed_vllm = payload.get("managed_vllm", {})
     if not isinstance(managed_vllm, dict):
         managed_vllm = {}

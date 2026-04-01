@@ -13,6 +13,7 @@ class TeacherPipelineStatus:
     processed: int = 0
     success: int = 0
     failed: int = 0
+    skipped: int = 0
     last_sample_id: str | None = None
     started_at: str | None = None
     updated_at: str | None = None
@@ -42,7 +43,7 @@ class TeacherStatusTracker:
         self.status.success += 1
         self.status.last_sample_id = sample_id
         self.status.updated_at = datetime.now().isoformat()
-        self._append_jsonl(self.done_path, {"sample_id": sample_id})
+        self._append_jsonl(self.done_path, {"sample_id": sample_id, "disposition": "success"})
         self._save()
 
     def mark_failure(self, sample_id: str, error: str) -> None:
@@ -50,7 +51,31 @@ class TeacherStatusTracker:
         self.status.failed += 1
         self.status.last_sample_id = sample_id
         self.status.updated_at = datetime.now().isoformat()
-        self._append_jsonl(self.errors_path, {"sample_id": sample_id, "error": error})
+        self._append_jsonl(
+            self.errors_path,
+            {"sample_id": sample_id, "error": error, "kind": "failure", "terminal": False},
+        )
+        self._save()
+
+    def mark_skipped(self, sample_id: str, error: str, *, reason_code: str) -> None:
+        self.status.processed += 1
+        self.status.skipped += 1
+        self.status.last_sample_id = sample_id
+        self.status.updated_at = datetime.now().isoformat()
+        self._append_jsonl(
+            self.errors_path,
+            {
+                "sample_id": sample_id,
+                "error": error,
+                "kind": "skipped",
+                "terminal": True,
+                "reason_code": reason_code,
+            },
+        )
+        self._append_jsonl(
+            self.done_path,
+            {"sample_id": sample_id, "disposition": "skipped", "reason_code": reason_code},
+        )
         self._save()
 
     def load_done_ids(self) -> set[str]:

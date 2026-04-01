@@ -7,11 +7,11 @@ import os
 import shutil
 import subprocess
 import sys
-import tomllib
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+from plugins.air_reading_plugin.core.config_loader import load_air_reading_config
 from plugins.air_reading_plugin.core.process_lifecycle import build_parent_death_preexec
 from plugins.air_reading_plugin.deployment.promote_adapter import promote_adapter, read_promoted_adapter
 from plugins.air_reading_plugin.offline.replay_latest_reply_logs import (
@@ -83,8 +83,7 @@ def _path_value(value: str) -> Path:
 
 
 def load_training_pipeline_config(config_path: str | Path = DEFAULT_CONFIG_PATH) -> TrainingPipelineConfig:
-    with open(config_path, "rb") as handle:
-        payload = tomllib.load(handle)
+    payload = load_air_reading_config(config_path)
 
     training = payload.get("training_pipeline", {})
     deployment = payload.get("deployment", {})
@@ -121,8 +120,7 @@ def load_training_pipeline_config(config_path: str | Path = DEFAULT_CONFIG_PATH)
 
 
 def load_automation_config(config_path: str | Path = DEFAULT_CONFIG_PATH) -> AutomationConfig:
-    with open(config_path, "rb") as handle:
-        payload = tomllib.load(handle)
+    payload = load_air_reading_config(config_path)
 
     automation = payload.get("automation", {})
     if not isinstance(automation, dict):
@@ -139,8 +137,7 @@ def load_automation_config(config_path: str | Path = DEFAULT_CONFIG_PATH) -> Aut
 
 
 def load_deployment_config(config_path: str | Path = DEFAULT_CONFIG_PATH) -> DeploymentConfig:
-    with open(config_path, "rb") as handle:
-        payload = tomllib.load(handle)
+    payload = load_air_reading_config(config_path)
 
     deployment = payload.get("deployment", {})
     if not isinstance(deployment, dict):
@@ -159,8 +156,7 @@ def load_deployment_config(config_path: str | Path = DEFAULT_CONFIG_PATH) -> Dep
 
 
 def load_ablation_report_settings(config_path: str | Path = DEFAULT_CONFIG_PATH) -> AblationReportSettings:
-    with open(config_path, "rb") as handle:
-        payload = tomllib.load(handle)
+    payload = load_air_reading_config(config_path)
 
     ablation = payload.get("ablation_report", {})
     if not isinstance(ablation, dict):
@@ -506,12 +502,22 @@ def _should_train(
     if isinstance(feedback_generation, dict) and int(feedback_generation.get("failed", 0)) > 0:
         return False, "feedback_generation_failed"
 
-    feedback_snapshot = batch_result.get("feedback_snapshot")
-    copied = 0
-    if isinstance(feedback_snapshot, dict):
-        copied = int(feedback_snapshot.get("copied", 0))
-    if copied < automation_config.minimum_feedback_samples:
-        return False, f"new_feedback_samples_below_threshold:{copied}<{automation_config.minimum_feedback_samples}"
+    generated: int | None = None
+    if isinstance(feedback_generation, dict):
+        if "generated" in feedback_generation:
+            generated = int(feedback_generation.get("generated", 0))
+        elif "success" in feedback_generation:
+            generated = int(feedback_generation.get("success", 0))
+
+    if generated is None:
+        feedback_snapshot = batch_result.get("feedback_snapshot")
+        copied = 0
+        if isinstance(feedback_snapshot, dict):
+            copied = int(feedback_snapshot.get("copied", 0))
+        generated = copied
+
+    if generated < automation_config.minimum_feedback_samples:
+        return False, f"new_feedback_labels_below_threshold:{generated}<{automation_config.minimum_feedback_samples}"
     return True, None
 
 
